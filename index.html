@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NURHOLIS_SEHA.v3 // DATA_ENGINEER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=Fira+Code:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff003c;
+            --cyber-yellow: #fdee06;
+            --dark-bg: #050505;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Scanline Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 100;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+
+        .text-glow-cyan { text-shadow: 0 0 10px var(--neon-cyan); }
+        .border-glow-cyan { border: 1px solid var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); }
+        
+        /* Hero Canvas Section */
+        #hero-canvas-container {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100vh;
+            object-fit: contain;
+            filter: contrast(1.1) brightness(1.1) saturate(1.2);
+        }
+
+        .glitch-text {
+            position: relative;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 var(--neon-magenta), -2px 0 var(--neon-cyan); }
+            2% { text-shadow: 5px 0 var(--neon-magenta), -5px 0 var(--neon-cyan); }
+            4% { text-shadow: 2px 0 var(--neon-magenta), -2px 0 var(--neon-cyan); }
+            100% { text-shadow: 2px 0 var(--neon-magenta), -2px 0 var(--neon-cyan); }
+        }
+
+        .section-container {
+            position: relative;
+            z-index: 20;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--neon-cyan);
+            padding: 4rem 2rem;
+        }
+
+        .card {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        /* Scroll Progress Bar */
+        #progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--neon-cyan);
+            z-index: 1000;
+            transition: width 0.1s ease;
+        }
+
+        .cyber-button {
+            background: transparent;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 10px 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .cyber-button:hover {
+            background: var(--neon-cyan);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .tag {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-cyan);
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            border: 1px solid var(--neon-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar" style="width: 0%"></div>
+
+    <!-- Hero Section with Scroll Parallax -->
+    <section class="relative h-[400vh]" id="hero-trigger">
+        <div id="hero-canvas-container">
+            <!-- Background HUD elements -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-20 pointer-events-none">
+                <div class="w-[80vw] h-[80vw] border-[1px] border-cyan-500 rounded-full animate-pulse"></div>
+                <div class="absolute w-[60vw] h-[60vw] border-[1px] border-cyan-500 rounded-full opacity-50"></div>
+            </div>
+
+            <!-- The Main Canvas for Image Sequence -->
+            <canvas id="parallax-canvas"></canvas>
+
+            <!-- Floating Overlay Text -->
+            <div class="absolute bottom-20 left-10 md:left-20 z-30">
+                <h1 class="text-6xl md:text-8xl font-cyber font-bold glitch-text uppercase">
+                    <span class="text-white">Nurholis</span><br>
+                    <span class="text-[var(--neon-cyan)]">Seha</span>
+                </h1>
+                <p class="font-mono text-cyan-400 mt-4 tracking-widest bg-black/50 p-2 inline-block">
+                    > STATUS: SENIOR_DATA_ENGINEER // 
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Education Section -->
+    <section class="section-container border-t-0">
+        <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+            <div>
+                <h2 class="text-3xl font-cyber text-[var(--neon-cyan)] mb-6 flex items-center">
+                    <span class="mr-4">[01]</span> BIOMETRIC_DATA
+                </h2>
+                <div class="card p-6 space-y-4">
+                    <p class="font-mono text-sm opacity-70">// LOADING_PERSONAL_BIO...</p>
+                    <p class="text-lg leading-relaxed">
+                        Data Engineer yang berdedikasi dalam membangun arsitektur data skala besar. Berfokus pada skalabilitas, efisiensi pipa ETL, dan integritas data di lingkungan cloud hybrid.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 mt-8">
+                        <div>
+                            <p class="text-xs font-mono text-cyan-500">PENDIDIKAN</p>
+                            <p class="font-bold">Cyber University</p>
+                            <p class="text-sm opacity-60">S1 Teknik Informatika</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-mono text-cyan-500">LOKASI</p>
+                            <p class="font-bold">Jakarta, ID</p>
+                            <p class="text-sm opacity-60">Grid Zone 021</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-3xl font-cyber text-[var(--neon-magenta)] mb-6 flex items-center">
+                    <span class="mr-4">[02]</span> CORE_SKILLS
+                </h2>
+                <div class="space-y-4">
+                    <div class="card p-4">
+                        <div class="flex justify-between mb-2 font-mono text-sm">
+                            <span>PYTHON / SCALA</span>
+                            <span>92%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1">
+                            <div class="bg-[var(--neon-cyan)] h-1" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="flex justify-between mb-2 font-mono text-sm">
+                            <span>APACHE AIRFLOW / KAFKA</span>
+                            <span>88%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1">
+                            <div class="bg-[var(--neon-cyan)] h-1" style="width: 88%"></div>
+                        </div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="flex justify-between mb-2 font-mono text-sm">
+                            <span>GOOGLE CLOUD (BIGQUERY)</span>
+                            <span>95%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1">
+                            <div class="bg-[var(--neon-cyan)] h-1" style="width: 95%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section class="section-container bg-black">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl font-cyber text-center mb-16">
+                <span class="text-[var(--neon-cyan)]">>></span> CAREER_LOGS <span class="text-[var(--neon-cyan)]"><<</span>
+            </h2>
+            
+            <div class="space-y-8">
+                <!-- Exp 1 -->
+                <div class="card p-8 flex flex-col md:flex-row gap-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-2 font-mono text-[10px] opacity-20">LOG_ID: 99283</div>
+                    <div class="md:w-1/4">
+                        <p class="text-2xl font-bold text-[var(--neon-cyan)]">2023 - SKRG</p>
+                        <p class="font-mono text-xs opacity-50 italic">ACTIVE_SESSION</p>
+                    </div>
+                    <div class="md:w-3/4">
+                        <h3 class="text-xl font-bold uppercase tracking-wider">Senior Data Engineer</h3>
+                        <p class="text-magenta-500 font-mono mb-4 text-sm">@ TechCorp Industries</p>
+                        <ul class="space-y-2 opacity-80 list-disc list-inside">
+                            <li>Optimasi pipeline ETL untuk pengolahan data 10TB+ setiap hari.</li>
+                            <li>Implementasi Data Lakehouse menggunakan Delta Lake.</li>
+                            <li>Mengurangi biaya komputasi cloud sebesar 30% melalui tuning Spark.</li>
+                        </ul>
+                        <div class="mt-4 flex gap-2 flex-wrap">
+                            <span class="tag">Spark</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exp 2 -->
+                <div class="card p-8 flex flex-col md:flex-row gap-6">
+                    <div class="md:w-1/4">
+                        <p class="text-2xl font-bold opacity-50">2021 - 2023</p>
+                        <p class="font-mono text-xs opacity-50 italic">ARCHIVED</p>
+                    </div>
+                    <div class="md:w-3/4">
+                        <h3 class="text-xl font-bold uppercase tracking-wider opacity-80">Data Analyst Engineer</h3>
+                        <p class="text-cyan-500 font-mono mb-4 text-sm">@ DataMind Solutions</p>
+                        <p class="opacity-70 mb-4">Membangun dashboard real-time untuk monitor metrik bisnis utama dan mengotomatisasi pelaporan mingguan menggunakan Python.</p>
+                        <div class="flex gap-2 flex-wrap">
+                            <span class="tag">SQL</span><span class="tag">Tableau</span><span class="tag">Pandas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <footer class="section-container text-center border-t border-cyan-900">
+        <div class="max-w-4xl mx-auto">
+            <p class="font-mono text-sm text-cyan-500 mb-4 tracking-[0.3em]">INITIALIZE_COMMUNICATION</p>
+            <h2 class="text-4xl font-cyber mb-10">SIAP UNTUK TERHUBUNG?</h2>
+            <div class="flex flex-wrap justify-center gap-6">
+                <button class="cyber-button">LINKEDIN</button>
+                <button class="cyber-button">GITHUB</button>
+                <button class="cyber-button">EMAIL_ME</button>
+            </div>
+            <p class="mt-20 font-mono text-[10px] opacity-30">
+                &copy; 2024 NURHOLIS_SEHA. ALL RIGHTS RESERVED. <br>
+                DESIGNED_BY_CYBER_SYSTEM // V.3.0.1
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // --- PARALLAX ENGINE ---
+        const canvas = document.getElementById('parallax-canvas');
+        const context = canvas.getContext('2d');
+        const trigger = document.getElementById('hero-trigger');
+        const progressBar = document.getElementById('progress-bar');
+
+        const frameCount = 95;
+        const currentFrame = index => (
+            `https://wcalxdihbsnyqiqwzrsl.supabase.co/storage/v1/object/public/tridi-bucket/frame_${index.toString().padStart(2, '0')}_delay-0.042s.webp`
+        );
+
+        const images = [];
+        const airbnb = {
+            frame: 0
+        };
+
+        // Preload images
+        let loadedCount = 0;
+        for (let i = 0; i < frameCount; i++) {
+            const img = new Image();
+            img.src = currentFrame(i);
+            img.onload = () => {
+                loadedCount++;
+                if (loadedCount === frameCount) {
+                    render(); // Initial draw
+                }
+            };
+            images.push(img);
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            render();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function render() {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            const img = images[airbnb.frame];
+            if (!img) return;
+
+            // Maintain aspect ratio while drawing
+            const hRatio = canvas.width / img.width;
+            const vRatio = canvas.height / img.height;
+            const ratio = Math.max(hRatio, vRatio);
+            const centerShift_x = (canvas.width - img.width * ratio) / 2;
+            const centerShift_y = (canvas.height - img.height * ratio) / 2;
+
+            context.drawImage(img, 0, 0, img.width, img.height,
+                centerShift_x, centerShift_y, img.width * ratio, img.height * ratio);
+        }
+
+        // Scroll listener
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset;
+            const maxScrollTop = trigger.offsetHeight - window.innerHeight;
+            const scrollFraction = Math.max(0, Math.min(1, scrollTop / maxScrollTop));
+            
+            // Update progress bar
+            progressBar.style.width = `${(window.pageYOffset / (document.body.scrollHeight - window.innerHeight)) * 100}%`;
+
+            const frameIndex = Math.min(
+                frameCount - 1,
+                Math.floor(scrollFraction * frameCount)
+            );
+
+            // Update frame if changed
+            if (airbnb.frame !== frameIndex) {
+                airbnb.frame = frameIndex;
+                requestAnimationFrame(render);
+            }
+        });
+
+        // Initialize HUD / Animation
+        console.log("System Initialized...");
+    </script>
+</body>
+</html>
